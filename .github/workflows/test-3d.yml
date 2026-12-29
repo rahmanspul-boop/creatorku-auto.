@@ -27,6 +27,8 @@ jobs:
       - name: Install ArboTTS
         run: |
           git clone --depth 1 https://github.com/ARBO-TEAM/arboTTS.git /tmp/arboTTS
+          # The optional voice-cloning module imports PyTorch; this test uses the lightweight ONNX voice only.
+          sed -i '/from arbotts.clone import/d; /"AutoClone",/d; /"StudioClone",/d; /"rewrite_indonesian_phonetics",/d' /tmp/arboTTS/arbotts/__init__.py
           python3 -m pip install --break-system-packages -e /tmp/arboTTS
           python3 -m pip install --break-system-packages onnxruntime numpy soundfile
       - name: Render one 3D test video
