@@ -136,6 +136,46 @@ def draw_scene(text, title, idx, frame):
     d.rectangle((500,500,640,635), fill=(235,194,130), outline=(75,55,38), width=6)
     d.polygon([(480,510),(570,430),(660,510)], fill=(128,79,48), outline=(65,45,32))
     d.rectangle((552,550,590,635), fill=(95,63,42), outline=(55,38,28), width=4)
+    # Replace the generic village view with a setting that matches this story.
+    genre = title.split(":")[0]
+    low = text.lower()
+    if genre in ("Horor","Misteri","Plot Twist") or any(k in low for k in ["loteng","rumah kosong","paket","pesan","foto","kamar"]):
+        d.rectangle((0,0,W,900), fill=(27,31,49))
+        d.rectangle((45,180,675,880), fill=(66,57,64), outline=(25,22,28), width=9)
+        for wx in (95,500):
+            d.rectangle((wx,260,wx+125,470), fill=(18,25,43), outline=(155,139,112), width=7)
+            d.line((wx+62,260,wx+62,470), fill=(155,139,112), width=5)
+        d.rectangle((270,510,455,880), fill=(93,58,45), outline=(25,22,28), width=8)
+        d.ellipse((540,65,635,160), fill=(220,220,185))
+        if genre == "Horor":
+            d.ellipse((530,570,650,710), fill=(18,19,30), outline=(120,92,78), width=6)
+    elif genre == "Komedi" or any(k in low for k in ["kucing","oyen","lemari"]):
+        d.rectangle((0,0,W,900), fill=(255,205,137))
+        d.rectangle((50,300,670,880), fill=(244,224,188), outline=(82,58,42), width=8)
+        d.rectangle((470,430,635,875), fill=(143,91,57), outline=(65,43,31), width=8)
+        d.line((470,620,635,620), fill=(65,43,31), width=8)
+        d.ellipse((80,700,300,870), fill=(245,165,83), outline=(75,48,35), width=7)
+    elif genre == "Drama" or any(k in low for k in ["hujan","payung","halte","nenek"]):
+        d.rectangle((0,0,W,900), fill=(105,145,177))
+        d.rectangle((0,770,W,920), fill=(55,67,77))
+        for x in range(20,720,42):
+            d.line((x,140,x-60,380), fill=(207,224,230), width=4)
+            d.line((x+20,470,x-45,680), fill=(207,224,230), width=3)
+        d.rectangle((80,470,640,840), fill=(73,88,99), outline=(35,40,45), width=8)
+        d.rectangle((115,510,605,790), fill=(136,164,177), outline=(220,225,220), width=5)
+    elif genre in ("Persahabatan","Keluarga") or any(k in low for k in ["sekolah","ujian","bekal","ayah","ibu","belajar"]):
+        d.rectangle((0,0,W,900), fill=(191,220,236))
+        d.rectangle((45,220,675,875), fill=(232,204,161), outline=(68,55,44), width=8)
+        d.rectangle((95,300,260,510), fill=(112,180,207), outline=(65,55,45), width=6)
+        d.rectangle((420,470,585,875), fill=(112,73,48), outline=(55,39,29), width=7)
+        d.rectangle((230,650,520,700), fill=(115,77,48), outline=(55,39,29), width=6)
+    elif genre == "Petualangan" or any(k in low for k in ["sungai","peta","botol","pohon"]):
+        d.rectangle((0,0,W,900), fill=(119,195,232))
+        d.rectangle((0,650,W,900), fill=(58,142,172))
+        d.ellipse((-80,360,330,830), fill=(67,151,82), outline=(35,99,54), width=6)
+        d.ellipse((400,300,850,820), fill=(76,165,87), outline=(35,99,54), width=6)
+        d.rectangle((530,300,585,790), fill=(112,72,43), outline=(60,42,28), width=5)
+        d.ellipse((455,180,670,410), fill=(48,130,65), outline=(32,90,45), width=6)
     # scene-specific illustrative prop/card
     prop_x = 115 if idx % 2 == 0 else 605
     prop_y = 480 + int(8*math.sin(t*2))
