@@ -92,162 +92,109 @@ def wrap(draw, text, fnt, maxw):
     if line: lines.append(line)
     return lines
 
+def draw_character(d, cx, cy, scale, shirt, pose, t, skin=(190,119,78)):
+    s=scale; edge=(39,31,31); bob=int(4*math.sin(t*5)); cy+=bob
+    stride=int(22*math.sin(t*5)) if pose in ("run","walk") else 0
+    d.ellipse((cx-58*s,cy+230*s,cx+58*s,cy+254*s),fill=(35,32,35))
+    d.line((cx-22*s,cy+140*s,cx-34*s+stride*s,cy+232*s),fill=edge,width=max(7,int(18*s)))
+    d.line((cx+22*s,cy+140*s,cx+34*s-stride*s,cy+232*s),fill=edge,width=max(7,int(18*s)))
+    d.line((cx-22*s,cy+140*s,cx-34*s+stride*s,cy+232*s),fill=(55,55,65),width=max(4,int(11*s)))
+    d.line((cx+22*s,cy+140*s,cx+34*s-stride*s,cy+232*s),fill=(55,55,65),width=max(4,int(11*s)))
+    arms={"scared":[(-48,-5,-88,-75),(48,-5,88,-75)],"point":[(-48,0,-78,55),(48,0,120,-25)],"hug":[(-48,0,-92,65),(48,0,92,65)],"run":[(-48,0,-100,-35),(48,0,100,65)]}.get(pose,[(-48,0,-92,35),(48,0,92,35)])
+    for ax,ay,bx,by in arms:
+        d.line((cx+ax*s,cy+ay*s,cx+bx*s,cy+by*s),fill=edge,width=max(8,int(23*s)))
+        d.line((cx+ax*s,cy+ay*s,cx+bx*s,cy+by*s),fill=skin,width=max(5,int(15*s)))
+        d.ellipse((cx+(bx-9)*s,cy+(by-9)*s,cx+(bx+9)*s,cy+(by+9)*s),fill=skin,outline=edge,width=3)
+    d.rounded_rectangle((cx-61*s,cy-10*s,cx+61*s,cy+165*s),radius=int(32*s),fill=shirt,outline=edge,width=max(4,int(7*s)))
+    d.rectangle((cx-16*s,cy-40*s,cx+16*s,cy+8*s),fill=skin)
+    d.ellipse((cx-76*s,cy-164*s,cx+76*s,cy+12*s),fill=skin,outline=edge,width=max(4,int(7*s)))
+    d.pieslice((cx-80*s,cy-178*s,cx+80*s,cy-2*s),180,360,fill=(43,31,29),outline=edge,width=4)
+    if pose=="scared":
+        d.line((cx-44*s,cy-92*s,cx-18*s,cy-104*s),fill=edge,width=5); d.line((cx+18*s,cy-104*s,cx+44*s,cy-92*s),fill=edge,width=5)
+        d.ellipse((cx-39*s,cy-82*s,cx-18*s,cy-49*s),fill="white",outline=edge,width=2); d.ellipse((cx+18*s,cy-82*s,cx+39*s,cy-49*s),fill="white",outline=edge,width=2)
+        d.ellipse((cx-12*s,cy-35*s,cx+12*s,cy-6*s),fill=(80,25,30))
+    elif pose=="sad":
+        d.arc((cx-22*s,cy-35*s,cx+22*s,cy+4*s),190,350,fill=edge,width=5)
+        d.ellipse((cx-38*s,cy-78*s,cx-18*s,cy-52*s),fill=edge); d.ellipse((cx+18*s,cy-78*s,cx+38*s,cy-52*s),fill=edge)
+    else:
+        d.ellipse((cx-39*s,cy-78*s,cx-19*s,cy-52*s),fill="white",outline=edge,width=2); d.ellipse((cx+19*s,cy-78*s,cx+39*s,cy-52*s),fill="white",outline=edge,width=2)
+        d.ellipse((cx-30*s,cy-72*s,cx-23*s,cy-57*s),fill=edge); d.ellipse((cx+23*s,cy-72*s,cx+30*s,cy-57*s),fill=edge)
+        d.arc((cx-22*s,cy-42*s,cx+22*s,cy-5*s),5,175,fill=(91,37,34),width=5)
+
 def draw_scene(text, title, idx, frame):
-    # Colorful 2D cartoon scene inspired by the user's reference:
-    # bold outlines, expressive character, layered scenery and large captions.
-    im = Image.new("RGB", (W,H), (135,205,245))
-    d = ImageDraw.Draw(im)
-    t = frame / FPS
-    palettes = [
-        ((112,198,244),(83,177,94),(39,123,65),(255,220,135)),
-        ((255,185,105),(93,170,111),(42,112,71),(255,226,151)),
-        ((116,190,238),(105,190,105),(44,125,70),(255,235,174)),
-        ((255,173,122),(83,163,108),(35,104,69),(255,222,139)),
-        ((121,196,235),(119,190,105),(41,119,70),(255,231,155)),
-        ((255,190,115),(92,173,104),(37,112,66),(255,224,145))
-    ]
-    sky, grass, darkgrass, soil = palettes[idx % len(palettes)]
-    d.rectangle((0,0,W,760), fill=sky)
-    # soft clouds and sun
-    for x,y in [(90,180),(470,130),(610,260)]:
-        d.ellipse((x-55,y-20,x+15,y+28), fill=(255,255,245))
-        d.ellipse((x-20,y-45,x+45,y+35), fill=(255,255,245))
-        d.ellipse((x+15,y-18,x+78,y+30), fill=(255,255,245))
-    d.ellipse((545,70,650,175), fill=(255,220,95), outline=(238,160,55), width=5)
-    # distant hills
-    d.ellipse((-140,420,330,820), fill=(109,190,104), outline=(48,125,70), width=5)
-    d.ellipse((240,390,790,820), fill=(91,174,95), outline=(48,125,70), width=5)
-    # ground and stylized garden rows
-    d.rectangle((0,650,W,850), fill=grass)
-    d.polygon([(0,790),(720,700),(720,920),(0,920)], fill=soil)
-    for j in range(5):
-        yy = 710 + j*38
-        d.line((0,yy,720,yy-95), fill=(119,78,47), width=12)
-        for x in range(45+(j%2)*35,720,105):
-            leaf_y = yy-12
-            d.ellipse((x-24,leaf_y-14,x+4,leaf_y+13), fill=(48,145,65), outline=(25,92,48), width=3)
-            d.ellipse((x-2,leaf_y-25,x+27,leaf_y+4), fill=(76,177,75), outline=(25,92,48), width=3)
-    # trees and foliage framing the scene
-    for x,base in [(25,610),(680,620)]:
-        d.rectangle((x-12,base-150,x+12,base), fill=(115,75,43), outline=(65,45,30), width=4)
-        for ox,oy,r in [(-22,-165,55),(20,-185,62),(0,-225,55)]:
-            d.ellipse((x+ox-r,base+oy-r,x+ox+r,base+oy+r), fill=(42,145,66), outline=(24,94,45), width=5)
-    # little village hut in the distance
-    d.rectangle((500,500,640,635), fill=(235,194,130), outline=(75,55,38), width=6)
-    d.polygon([(480,510),(570,430),(660,510)], fill=(128,79,48), outline=(65,45,32))
-    d.rectangle((552,550,590,635), fill=(95,63,42), outline=(55,38,28), width=4)
-    # Replace the generic village view with a setting that matches this story.
-    genre = title.split(":")[0]
-    low = text.lower()
-    if genre in ("Horor","Misteri","Plot Twist") or any(k in low for k in ["loteng","rumah kosong","paket","pesan","foto","kamar"]):
-        d.rectangle((0,0,W,900), fill=(27,31,49))
-        d.rectangle((45,180,675,880), fill=(66,57,64), outline=(25,22,28), width=9)
-        for wx in (95,500):
-            d.rectangle((wx,260,wx+125,470), fill=(18,25,43), outline=(155,139,112), width=7)
-            d.line((wx+62,260,wx+62,470), fill=(155,139,112), width=5)
-        d.rectangle((270,510,455,880), fill=(93,58,45), outline=(25,22,28), width=8)
-        d.ellipse((540,65,635,160), fill=(220,220,185))
-        if genre == "Horor":
-            d.ellipse((530,570,650,710), fill=(18,19,30), outline=(120,92,78), width=6)
-    elif genre == "Komedi" or any(k in low for k in ["kucing","oyen","lemari"]):
-        d.rectangle((0,0,W,900), fill=(255,205,137))
-        d.rectangle((50,300,670,880), fill=(244,224,188), outline=(82,58,42), width=8)
-        d.rectangle((470,430,635,875), fill=(143,91,57), outline=(65,43,31), width=8)
-        d.line((470,620,635,620), fill=(65,43,31), width=8)
-        d.ellipse((80,700,300,870), fill=(245,165,83), outline=(75,48,35), width=7)
-    elif genre == "Drama" or any(k in low for k in ["hujan","payung","halte","nenek"]):
-        d.rectangle((0,0,W,900), fill=(105,145,177))
-        d.rectangle((0,770,W,920), fill=(55,67,77))
-        for x in range(20,720,42):
-            d.line((x,140,x-60,380), fill=(207,224,230), width=4)
-            d.line((x+20,470,x-45,680), fill=(207,224,230), width=3)
-        d.rectangle((80,470,640,840), fill=(73,88,99), outline=(35,40,45), width=8)
-        d.rectangle((115,510,605,790), fill=(136,164,177), outline=(220,225,220), width=5)
-    elif genre in ("Persahabatan","Keluarga") or any(k in low for k in ["sekolah","ujian","bekal","ayah","ibu","belajar"]):
-        d.rectangle((0,0,W,900), fill=(191,220,236))
-        d.rectangle((45,220,675,875), fill=(232,204,161), outline=(68,55,44), width=8)
-        d.rectangle((95,300,260,510), fill=(112,180,207), outline=(65,55,45), width=6)
-        d.rectangle((420,470,585,875), fill=(112,73,48), outline=(55,39,29), width=7)
-        d.rectangle((230,650,520,700), fill=(115,77,48), outline=(55,39,29), width=6)
-    elif genre == "Petualangan" or any(k in low for k in ["sungai","peta","botol","pohon"]):
-        d.rectangle((0,0,W,900), fill=(119,195,232))
-        d.rectangle((0,650,W,900), fill=(58,142,172))
-        d.ellipse((-80,360,330,830), fill=(67,151,82), outline=(35,99,54), width=6)
-        d.ellipse((400,300,850,820), fill=(76,165,87), outline=(35,99,54), width=6)
-        d.rectangle((530,300,585,790), fill=(112,72,43), outline=(60,42,28), width=5)
-        d.ellipse((455,180,670,410), fill=(48,130,65), outline=(32,90,45), width=6)
-    # scene-specific illustrative prop/card
-    prop_x = 115 if idx % 2 == 0 else 605
-    prop_y = 480 + int(8*math.sin(t*2))
-    d.rounded_rectangle((prop_x-65,prop_y-65,prop_x+65,prop_y+65), radius=22, fill=(255,250,226), outline=(45,55,48), width=6)
-    if idx % 3 == 0:
-        d.ellipse((prop_x-29,prop_y-28,prop_x+29,prop_y+28), fill=(255,202,65), outline=(75,55,35), width=4)
-        d.text((prop_x-13,prop_y-19), "★", font=font(30,True), fill=(130,80,25))
-    elif idx % 3 == 1:
-        d.rectangle((prop_x-27,prop_y-28,prop_x+27,prop_y+28), fill=(90,175,225), outline=(40,75,105), width=4)
-        d.line((prop_x-15,prop_y-8,prop_x+15,prop_y-8), fill=(255,255,255), width=5)
-        d.line((prop_x-15,prop_y+7,prop_x+15,prop_y+7), fill=(255,255,255), width=5)
+    im=Image.new("RGB",(W,H),(30,35,48)); d=ImageDraw.Draw(im); t=frame/FPS
+    genre=title.split(":")[0]; low=(title+" "+text).lower()
+    # Distinct location, weather and lighting for every genre/story.
+    if genre in ("Horor","Misteri","Plot Twist"):
+        d.rectangle((0,0,W,H),fill=(25,29,46)); d.ellipse((545,80,640,175),fill=(218,218,188))
+        d.rectangle((35,220,685,900),fill=(65,57,65),outline=(23,21,29),width=10)
+        d.polygon([(20,245),(360,80),(700,245)],fill=(43,37,47),outline=(20,18,25))
+        for x in (90,510):
+            d.rectangle((x,315,x+120,490),fill=(17,25,43),outline=(153,132,105),width=7)
+            d.line((x+60,315,x+60,490),fill=(153,132,105),width=5)
+        d.rectangle((280,540,455,900),fill=(91,57,47),outline=(25,21,25),width=8)
+    elif genre=="Drama":
+        d.rectangle((0,0,W,H),fill=(101,132,158)); d.rectangle((0,760,W,950),fill=(47,57,68))
+        d.rectangle((55,420,665,850),fill=(75,88,98),outline=(34,40,47),width=8)
+        d.rectangle((95,465,625,800),fill=(139,166,178),outline=(220,224,218),width=5)
+        for x in range(10,730,45): d.line((x,120,x-70,410),fill=(205,222,230),width=4)
+        d.rectangle((70,850,650,900),fill=(65,62,60))
+    elif genre=="Komedi":
+        d.rectangle((0,0,W,H),fill=(255,211,153)); d.rectangle((35,190,685,900),fill=(246,232,207),outline=(99,70,48),width=9)
+        d.rectangle((470,340,645,880),fill=(142,91,56),outline=(65,42,30),width=8); d.line((470,590,645,590),fill=(65,42,30),width=7)
+    elif genre in ("Persahabatan","Keluarga"):
+        d.rectangle((0,0,W,H),fill=(154,202,222)); d.rectangle((35,210,685,900),fill=(238,218,183),outline=(91,67,49),width=9)
+        d.rectangle((85,290,255,500),fill=(103,172,202),outline=(70,55,44),width=7)
+        d.rectangle((470,390,625,880),fill=(119,78,50),outline=(64,43,30),width=8)
+        d.rectangle((225,680,515,730),fill=(135,91,54),outline=(64,43,30),width=6)
     else:
-        d.ellipse((prop_x-28,prop_y-28,prop_x+28,prop_y+28), fill=(95,190,80), outline=(30,100,45), width=4)
-        d.line((prop_x,prop_y-18,prop_x,prop_y+18), fill=(235,255,220), width=4)
-    # main cartoon character with thick outlines and expressive face
-    phase = t * 5.2
-    cx = 365 + int(22*math.sin(t*0.9))
-    cy = 520 + int(8*math.sin(phase*2))
-    outline = (48,37,34)
-    skin = (190,112,66)
-    shirt = [(36,142,205),(236,116,55),(79,165,95),(143,103,190),(225,163,55),(36,153,150)][idx%6]
-    # legs and shoes
-    d.line((cx-25,cy+155,cx-48+int(8*math.sin(t*5)),cy+255), fill=outline, width=22)
-    d.line((cx+25,cy+155,cx+50-int(8*math.sin(t*5)),cy+255), fill=outline, width=22)
-    d.line((cx-25,cy+155,cx-48+int(8*math.sin(t*5)),cy+255), fill=(55,55,65), width=13)
-    d.line((cx+25,cy+155,cx+50-int(8*math.sin(t*5)),cy+255), fill=(55,55,65), width=13)
-    d.ellipse((cx-80,cy+238,cx-35,cy+265), fill=(45,43,48), outline=outline, width=5)
-    d.ellipse((cx+30,cy+238,cx+80,cy+265), fill=(45,43,48), outline=outline, width=5)
-    # arms
-    swing = int(35*math.sin(phase))
-    d.line((cx-48,cy+25,cx-92,cy+65+swing), fill=outline, width=25)
-    d.line((cx+48,cy+25,cx+92,cy+50-swing), fill=outline, width=25)
-    d.line((cx-48,cy+25,cx-92,cy+65+swing), fill=skin, width=16)
-    d.line((cx+48,cy+25,cx+92,cy+50-swing), fill=skin, width=16)
-    d.ellipse((cx-112,cy+50+swing,cx-84,cy+78+swing), fill=skin, outline=outline, width=4)
-    d.ellipse((cx+78,cy+35-swing,cx+106,cy+63-swing), fill=skin, outline=outline, width=4)
-    # torso
-    d.rounded_rectangle((cx-63,cy-10,cx+63,cy+175), radius=48, fill=shirt, outline=outline, width=7)
-    for by in [35,75,115]:
-        d.ellipse((cx-6,cy+by-5,cx+6,cy+by+7), fill=(255,230,175), outline=outline, width=2)
-    # oversized head and hair
-    d.ellipse((cx-79,cy-150,cx+79,cy+18), fill=(224,157,105), outline=outline, width=7)
-    d.pieslice((cx-80,cy-157,cx+80,cy+8), 180, 360, fill=(48,37,34), outline=outline, width=5)
-    # expressive eyes, eyebrows and smile
-    blink = (t % 3.4) > 3.25
-    if blink:
-        d.line((cx-41,cy-69,cx-18,cy-69), fill=(35,30,28), width=6)
-        d.line((cx+18,cy-69,cx+41,cy-69), fill=(35,30,28), width=6)
-    else:
-        d.ellipse((cx-39,cy-83,cx-20,cy-58), fill=(35,30,28))
-        d.ellipse((cx+20,cy-83,cx+39,cy-58), fill=(35,30,28))
-    mouth_open = int(5 + 7*abs(math.sin(t*8.5)))
-    d.ellipse((cx-13,cy-34,cx+13,cy-34+mouth_open), fill=(105,35,35), outline=(95,35,30), width=2)
-    d.ellipse((cx-58,cy-48,cx-38,cy-37), fill=(238,119,100))
-    d.ellipse((cx+38,cy-48,cx+58,cy-37), fill=(238,119,100))
-    # title ribbon
-    d.rounded_rectangle((45,55,675,125), radius=22, fill=(35,115,76), outline=(255,255,255), width=4)
-    d.text((70,73), "CREATORKU  •  " + title.upper()[:24], font=font(25,True), fill=(255,255,255), stroke_width=1, stroke_fill=(20,65,45))
-    # bold yellow subtitle with dark stroke
-    lines = wrap(d, text, font(36,True), 600)
-    line_h = 47
-    panel_h = min(230, 32 + len(lines[:4])*line_h)
-    panel_top = 1030
-    d.rounded_rectangle((35,panel_top,685, panel_top+panel_h), radius=20, fill=(22,28,35), outline=(255,255,255), width=4)
-    y = panel_top+15
+        d.rectangle((0,0,W,H),fill=(111,183,220)); d.polygon([(0,680),(220,520),(420,690),(720,510),(720,950),(0,950)],fill=(75,145,99))
+        d.polygon([(0,790),(260,690),(430,780),(720,690),(720,950),(0,950)],fill=(54,135,168))
+        for x in (65,650):
+            d.rectangle((x-12,390,x+12,740),fill=(103,69,43))
+            d.ellipse((x-90,270,x+90,480),fill=(43,126,68),outline=(28,83,48),width=5)
+    # Ground depth and foreground details
+    d.rectangle((0,920,W,960),fill=(34,34,42) if genre in ("Horor","Misteri","Plot Twist") else (71,113,76))
+    # Action and framing change across the six beats.
+    pose="walk"
+    if genre in ("Horor","Misteri","Plot Twist") and idx>=2: pose="scared"
+    elif genre=="Drama" and idx in (2,4): pose="sad"
+    elif genre=="Komedi" and idx>=3: pose="point"
+    elif genre in ("Persahabatan","Keluarga") and idx>=3: pose="hug"
+    elif genre=="Petualangan" and idx in (1,2,3,4): pose="run"
+    main_x=350+int(24*math.sin(t*1.2)); main_y=570
+    shirt=(42,139,199) if genre not in ("Horor","Misteri") else (92,91,119)
+    # Supporting cast appears when the plot introduces a second person.
+    support=(genre in ("Drama","Persahabatan","Keluarga") or (genre=="Komedi" and idx>=2) or (genre=="Petualangan" and idx>=2) or (genre in ("Horor","Plot Twist") and idx>=4))
+    if support:
+        sx=135 if idx%2==0 else 585
+        draw_character(d,sx,620,0.66,(205,112,66),"sad" if genre=="Drama" else "walk",t,skin=(218,163,120))
+    draw_character(d,main_x,main_y,0.92,shirt,pose,t)
+    # Hand-drawn plot prop changes according to the actual story.
+    px=575 if idx%2==0 else 145; py=770+int(6*math.sin(t*3))
+    d.rounded_rectangle((px-48,py-48,px+48,py+48),radius=14,fill=(249,239,207),outline=(45,37,32),width=5)
+    if any(k in low for k in ("ponsel","pesan","foto","surat","paket")):
+        d.rounded_rectangle((px-24,py-38,px+24,py+38),radius=8,fill=(54,65,78),outline=(20,20,24),width=4); d.rectangle((px-16,py-24,px+16,py+20),fill=(135,199,218))
+    elif any(k in low for k in ("payung","hujan")):
+        d.arc((px-40,py-35,px+40,py+40),180,360,fill=(42,91,151),width=9); d.line((px,py,px,py+42),fill=(42,48,58),width=6)
+    elif any(k in low for k in ("kucing","oyen")):
+        d.ellipse((px-30,py-20,px+30,py+30),fill=(222,143,64),outline=(45,35,28),width=4)
+        d.polygon([(px-25,py-10),(px-20,py-42),(px-2,py-20)],fill=(222,143,64),outline=(45,35,28)); d.polygon([(px+2,py-20),(px+22,py-42),(px+25,py-10)],fill=(222,143,64),outline=(45,35,28))
+    elif any(k in low for k in ("peta","botol","sungai")):
+        d.rectangle((px-28,py-30,px+28,py+30),fill=(226,202,140),outline=(80,61,40),width=3); d.line((px-18,py+12,px-4,py-10,px+12,py+8),fill=(70,111,83),width=4)
+    elif any(k in low for k in ("bekal","makan","nasi")):
+        d.rounded_rectangle((px-33,py-23,px+33,py+25),radius=9,fill=(221,92,69),outline=(75,43,33),width=4)
+    else: d.ellipse((px-25,py-25,px+25,py+25),fill=(255,205,75),outline=(90,60,25),width=4)
+    # clean title and subtitles
+    d.rounded_rectangle((35,48,685,120),radius=18,fill=(24,31,43),outline=(245,239,218),width=3)
+    d.text((58,69),"CREATORKU  •  "+title.upper()[:28],font=font(24,True),fill=(255,255,255))
+    lines=wrap(d,text,font(34,True),590); ph=min(220,38+len(lines[:4])*44)
+    d.rounded_rectangle((30,1015,690,1015+ph),radius=18,fill=(19,24,31),outline=(255,224,68),width=4)
+    yy=1030
     for line in lines[:4]:
-        bbox = d.textbbox((0,0),line,font=font(36,True),stroke_width=3)
-        tw = bbox[2]-bbox[0]
-        x = max(52,(W-tw)//2)
-        d.text((x,y),line,font=font(36,True),fill=(255,224,50),stroke_width=3,stroke_fill=(35,25,20))
-        y += line_h
-    d.text((42,1240), f"ANIMASI CERITA  •  {idx+1}/6", font=font(17,True), fill=(255,255,255), stroke_width=2, stroke_fill=(30,45,35))
+        tw=d.textbbox((0,0),line,font=font(34,True),stroke_width=2)[2]
+        d.text((max(48,(W-tw)//2),yy),line,font=font(34,True),fill=(255,224,60),stroke_width=2,stroke_fill=(30,24,20)); yy+=44
+    d.text((42,1240),f"SCENE {idx+1:02d}/06",font=font(18,True),fill=(255,255,255))
     return im
 
 def make_voice(text, path):
