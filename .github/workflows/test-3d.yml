@@ -6,6 +6,10 @@ on:
       - "test_3d/**"
       - ".github/workflows/test-3d.yml"
 
+concurrency:
+  group: creatorku-3d-test
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
