@@ -1,0 +1,40 @@
+name: CreatorKu 3D Test Only
+
+on:
+  push:
+    paths:
+      - "test_3d/**"
+      - ".github/workflows/test-3d.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender, FFmpeg and audio backend
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg espeak-ng
+      - name: Install ArboTTS
+        run: |
+          git clone --depth 1 https://github.com/ARBO-TEAM/arboTTS.git /tmp/arboTTS
+          python3 -m pip install --break-system-packages -e /tmp/arboTTS
+          python3 -m pip install --break-system-packages onnxruntime numpy soundfile
+      - name: Render one 3D test video
+        run: python3 test_3d/make_test.py
+      - name: Send test video to Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "-1005972743962"
+        run: |
+          test -s output/CreatorKu_TEST_3D.mp4
+          curl --fail --silent --show-error \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "caption=🎬 CreatorKu — Video Percobaan 3D realistis" \
+            -F "video=@output/CreatorKu_TEST_3D.mp4" \
+            "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo"
