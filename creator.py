@@ -1,13 +1,12 @@
-import asyncio, datetime, json, math, os, random, subprocess, sys, tempfile
+import datetime, json, math, os, random, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-import edge_tts
+from gtts import gTTS
 import requests
 
 W, H, FPS = 720, 1280, 12
 OUT = Path("output")
 OUT.mkdir(exist_ok=True)
-VOICE = "id-ID-ArdiNeural"
 
 TOPICS = [
  ("disiplin","Jangan tunggu motivasi datang. Mulai saja dari langkah kecil hari ini.","Kebiasaan kecil yang dilakukan terus-menerus bisa mengubah arah hidup.","Lima belas menit fokus lebih baik daripada satu jam hanya berencana.","Jauhkan gangguan saat mengerjakan hal penting.","Kalau gagal, evaluasi lalu coba lagi besok.","Hasil besar sering lahir dari tindakan sederhana yang diulang."),
@@ -60,8 +59,8 @@ def draw_scene(text, title, idx, frame):
     d.text((70,1160), f"IDE KECIL • LANGKAH NYATA     {idx+1}/6", font=font(18), fill=(150,170,200))
     return im
 
-async def make_voice(text, path):
-    await edge_tts.Communicate(text, VOICE, rate="+3%", volume="+0%").save(str(path))
+def make_voice(text, path):
+    gTTS(text=text, lang="id", slow=False).save(str(path))
 
 def probe_duration(path):
     r = subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(path)], text=True)
@@ -98,7 +97,7 @@ def build_video(slot, date):
     segments, audios = [], []
     for i, line in enumerate(lines):
         audio = work / f"voice_{i}.mp3"
-        asyncio.run(make_voice(line, audio))
+        make_voice(line, audio)
         audios.append(audio)
         seg = render_segment(line,title,i,audio,work/f"scene_{i}.mp4")
         segments.append(seg)
