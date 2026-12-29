@@ -113,6 +113,7 @@ scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=FRAMES
 scene.render.image_settings.file_format="PNG"
 scene.render.image_settings.color_mode="RGB"
 scene.render.filepath=os.path.splitext(OUT)[0] + "_frames/frame_"
+os.makedirs(os.path.dirname(scene.render.filepath), exist_ok=True)
 scene.world.color=(0.025,0.025,0.04)
 scene.view_settings.view_transform="AgX" if hasattr(scene.view_settings,"view_transform") else "Standard"
 scene.camera.data.dof.use_dof=True
