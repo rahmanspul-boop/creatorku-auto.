@@ -236,7 +236,8 @@ def render_segment(text, title, idx, audio, base):
 def build_video(slot, date):
     seed = int(date.strftime("%Y%m%d"))*10 + (1 if slot=="siang" else 2)
     rng = random.Random(seed)
-    story = STORIES[(seed // 3) % len(STORIES)]
+    story_index = (int(date.strftime("%Y%m%d")) * 2 + (0 if slot == "siang" else 1)) % len(STORIES)
+    story = STORIES[story_index]
     genre, title, story_lines = story
     title = f"{genre}: {title}"
     lines = list(story_lines)
