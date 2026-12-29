@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageFont
 from gtts import gTTS
 import requests
 
-W, H, FPS = 720, 1280, 12
+W, H, FPS = 720, 1280, 15
 OUT = Path("output")
 OUT.mkdir(exist_ok=True)
 
@@ -91,8 +91,9 @@ def draw_scene(text, title, idx, frame):
         d.ellipse((prop_x-28,prop_y-28,prop_x+28,prop_y+28), fill=(95,190,80), outline=(30,100,45), width=4)
         d.line((prop_x,prop_y-18,prop_x,prop_y+18), fill=(235,255,220), width=4)
     # main cartoon character with thick outlines and expressive face
-    cx = 365 + int(12*math.sin(t*2.2))
-    cy = 520 + int(5*math.sin(t*3))
+    phase = t * 5.2
+    cx = 365 + int(22*math.sin(t*0.9))
+    cy = 520 + int(8*math.sin(phase*2))
     outline = (48,37,34)
     skin = (190,112,66)
     shirt = [(36,142,205),(236,116,55),(79,165,95),(143,103,190),(225,163,55),(36,153,150)][idx%6]
@@ -104,13 +105,13 @@ def draw_scene(text, title, idx, frame):
     d.ellipse((cx-80,cy+238,cx-35,cy+265), fill=(45,43,48), outline=outline, width=5)
     d.ellipse((cx+30,cy+238,cx+80,cy+265), fill=(45,43,48), outline=outline, width=5)
     # arms
-    swing = int(18*math.sin(t*4))
-    d.line((cx-48,cy+25,cx-105,cy+105+swing), fill=outline, width=25)
-    d.line((cx+48,cy+25,cx+105,cy+90-swing), fill=outline, width=25)
-    d.line((cx-48,cy+25,cx-105,cy+105+swing), fill=skin, width=16)
-    d.line((cx+48,cy+25,cx+105,cy+90-swing), fill=skin, width=16)
-    d.ellipse((cx-120,cy+90+swing,cx-94,cy+118+swing), fill=skin, outline=outline, width=4)
-    d.ellipse((cx+92,cy+77-swing,cx+120,cy+105-swing), fill=skin, outline=outline, width=4)
+    swing = int(35*math.sin(phase))
+    d.line((cx-48,cy+25,cx-92,cy+65+swing), fill=outline, width=25)
+    d.line((cx+48,cy+25,cx+92,cy+50-swing), fill=outline, width=25)
+    d.line((cx-48,cy+25,cx-92,cy+65+swing), fill=skin, width=16)
+    d.line((cx+48,cy+25,cx+92,cy+50-swing), fill=skin, width=16)
+    d.ellipse((cx-112,cy+50+swing,cx-84,cy+78+swing), fill=skin, outline=outline, width=4)
+    d.ellipse((cx+78,cy+35-swing,cx+106,cy+63-swing), fill=skin, outline=outline, width=4)
     # torso
     d.rounded_rectangle((cx-63,cy-10,cx+63,cy+175), radius=48, fill=shirt, outline=outline, width=7)
     for by in [35,75,115]:
@@ -119,9 +120,15 @@ def draw_scene(text, title, idx, frame):
     d.ellipse((cx-79,cy-150,cx+79,cy+18), fill=(224,157,105), outline=outline, width=7)
     d.pieslice((cx-80,cy-157,cx+80,cy+8), 180, 360, fill=(48,37,34), outline=outline, width=5)
     # expressive eyes, eyebrows and smile
-    d.ellipse((cx-39,cy-83,cx-20,cy-58), fill=(35,30,28))
-    d.ellipse((cx+20,cy-83,cx+39,cy-58), fill=(35,30,28))
-    d.arc((cx-35,cy-55,cx+36,cy-5), 5, 175, fill=(95,35,30), width=6)
+    blink = (t % 3.4) > 3.25
+    if blink:
+        d.line((cx-41,cy-69,cx-18,cy-69), fill=(35,30,28), width=6)
+        d.line((cx+18,cy-69,cx+41,cy-69), fill=(35,30,28), width=6)
+    else:
+        d.ellipse((cx-39,cy-83,cx-20,cy-58), fill=(35,30,28))
+        d.ellipse((cx+20,cy-83,cx+39,cy-58), fill=(35,30,28))
+    mouth_open = int(5 + 7*abs(math.sin(t*8.5)))
+    d.ellipse((cx-13,cy-34,cx+13,cy-34+mouth_open), fill=(105,35,35), outline=(95,35,30), width=2)
     d.ellipse((cx-58,cy-48,cx-38,cy-37), fill=(238,119,100))
     d.ellipse((cx+38,cy-48,cx+58,cy-37), fill=(238,119,100))
     # title ribbon
