@@ -106,7 +106,7 @@ area("Rim light",(0,4,3.1),900,(1.0,0.78,0.48),2.0,(0,0.8,1.0))
 
 scene=bpy.context.scene
 scene.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-scene.eevee.taa_render_samples=24 if hasattr(scene,"eevee") else 24
+if hasattr(scene, "eevee"):\n    scene.eevee.taa_render_samples=24
 scene.render.resolution_x=540; scene.render.resolution_y=960; scene.render.resolution_percentage=100
 scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=FRAMES
 scene.render.image_settings.file_format="FFMPEG"
