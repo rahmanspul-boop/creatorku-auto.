@@ -8,11 +8,71 @@ W, H, FPS = 720, 1280, 15
 OUT = Path("output")
 OUT.mkdir(exist_ok=True)
 
-TOPICS = [
- ("disiplin","Jangan tunggu motivasi datang. Mulai saja dari langkah kecil hari ini.","Kebiasaan kecil yang dilakukan terus-menerus bisa mengubah arah hidup.","Lima belas menit fokus lebih baik daripada satu jam hanya berencana.","Jauhkan gangguan saat mengerjakan hal penting.","Kalau gagal, evaluasi lalu coba lagi besok.","Hasil besar sering lahir dari tindakan sederhana yang diulang."),
- ("uang","Gaji besar tidak otomatis membuat seseorang kaya.","Biasakan mencatat uang masuk dan uang keluar.","Sisihkan tabungan di awal, bukan menunggu sisa.","Bedakan kebutuhan, keinginan, dan pembelian impulsif.","Bangun dana darurat sedikit demi sedikit.","Konsistensi mengelola uang lebih penting daripada terlihat kaya."),
- ("usaha","Usaha kecil bisa dimulai dari masalah sederhana di sekitar kita.","Perhatikan apa yang sering dibutuhkan orang.","Mulai dengan modal dan risiko yang sanggup kamu tanggung.","Uji produk dalam skala kecil sebelum membesar.","Dengarkan masukan pelanggan dan perbaiki layanan.","Jangan mengejar terlihat sukses, fokuslah memberi manfaat."),
- ("percaya diri","Jangan ukur perjalananmu dengan garis start orang lain.","Setiap orang punya waktu dan tantangannya sendiri.","Fokus pada satu kemampuan yang bisa kamu tingkatkan.","Berani mencoba lebih penting daripada menunggu sempurna.","Kesalahan adalah bahan belajar, bukan alasan berhenti.","Terus bergerak, meski kemajuannya terasa kecil.")
+STORIES = [
+ ("Misteri","Pesan dari Rumah Kosong",[
+  "Setiap malam, Raka menerima pesan dari nomor tak dikenal: jangan buka pintu belakang.",
+  "Awalnya ia mengira itu hanya lelucon teman-temannya.",
+  "Tapi malam itu, terdengar tiga ketukan dari pintu belakang rumahnya.",
+  "Raka melihat layar ponsel. Pesan baru masuk: aku sudah di dalam.",
+  "Ia berlari ke ruang depan dan melihat pintu kamar terbuka sendiri.",
+  "Di lantai, ada ponselnya yang lain. Padahal ia hanya punya satu."
+ ]),
+ ("Komedi","Kucing yang Pura-Pura Hilang",[
+  "Mila panik karena kucing kesayangannya tiba-tiba menghilang.",
+  "Ia mencari ke halaman, dapur, bahkan sampai ke rumah tetangga.",
+  "Satu kampung ikut membantu mencari si Oyen.",
+  "Setelah dua jam, Mila mendengar suara aneh dari dalam lemari.",
+  "Ia membuka pintu lemari dan menemukan Oyen sedang tidur di atas tumpukan baju.",
+  "Yang bikin kesal, Oyen malah mengeong seolah-olah Mila yang mengganggu tidurnya."
+ ]),
+ ("Drama","Payung Terakhir",[
+  "Sore itu hujan deras, dan Dimas hanya membawa satu payung.",
+  "Di halte, ia melihat seorang nenek berdiri tanpa pelindung.",
+  "Dimas memberikan payungnya lalu berlari menembus hujan.",
+  "Keesokan harinya, seseorang mengetuk pintu rumahnya.",
+  "Seorang anak kecil mengembalikan payung itu bersama sepucuk surat.",
+  "Tulisan di surat itu membuat Dimas terdiam: nenek itu adalah orang yang pernah menolong ibunya."
+ ]),
+ ("Persahabatan","Rahasia di Balik Nilai Nol",[
+  "Bima mendapat nilai nol dan takut menunjukkan hasil ujian kepada sahabatnya.",
+  "Ia berbohong bahwa kertas ujiannya tertinggal di sekolah.",
+  "Sahabatnya tahu ada yang disembunyikan, tetapi tidak memaksanya bercerita.",
+  "Besoknya, sahabat itu datang membawa buku dan mengajak belajar bersama.",
+  "Bima akhirnya mengaku dan meminta maaf karena sudah berbohong.",
+  "Ternyata sahabat sejati bukan yang selalu memuji, tetapi yang tetap menemani saat kita gagal."
+ ]),
+ ("Plot Twist","Paket untuk Penghuni Kamar 7",[
+  "Penjaga kos menerima paket tanpa nama pengirim untuk kamar nomor tujuh.",
+  "Anehnya, kamar itu sudah kosong selama hampir setahun.",
+  "Ia meletakkan paket di meja dan mendengar suara benda bergerak dari dalam.",
+  "Saat dibuka, isinya sebuah foto penjaga kos sedang berdiri di depan pintu.",
+  "Di belakang foto tertulis: terima kasih sudah menjaga kamar ini.",
+  "Tanggal pada foto itu adalah besok."
+ ]),
+ ("Petualangan","Peta di Dalam Botol",[
+  "Saat bermain di tepi sungai, Nara menemukan botol berisi peta kecil.",
+  "Peta itu menunjukkan sebuah pohon tua di ujung desa.",
+  "Ia mengajak kakaknya mengikuti petunjuk sebelum matahari terbenam.",
+  "Di bawah pohon, mereka menemukan kotak besi yang terkubur.",
+  "Isinya bukan emas, melainkan puluhan surat dari anak-anak puluhan tahun lalu.",
+  "Satu surat memiliki nama Nara, padahal surat itu ditulis jauh sebelum ia lahir."
+ ]),
+ ("Horor","Suara dari Loteng",[
+  "Sejak pindah rumah, Ardi selalu mendengar langkah kaki dari loteng.",
+  "Pemilik rumah bilang loteng itu kosong dan tidak boleh dibuka.",
+  "Suatu malam, suara langkah itu berhenti tepat di atas tempat tidurnya.",
+  "Ardi memberanikan diri menaiki tangga sambil membawa senter.",
+  "Di loteng, ia menemukan sebuah kursi menghadap ke tangga.",
+  "Di kursi itu ada secarik kertas: akhirnya kamu datang juga."
+ ]),
+ ("Keluarga","Bekal yang Tertukar",[
+  "Pagi itu, Sari tidak sengaja membawa bekal milik ayahnya.",
+  "Ia baru sadar saat membuka kotak makan di sekolah.",
+  "Isinya nasi sederhana dengan catatan kecil: semangat bekerja hari ini, Yah.",
+  "Sari tersenyum karena tahu ayahnya menyiapkan bekal itu untuk dirinya sendiri.",
+  "Sepulang sekolah, ia membuatkan bekal baru untuk ayahnya.",
+  "Malam itu mereka makan bersama, dan ayah berkata bekal terbaik adalah perhatian."
+ ])
 ]
 
 def font(size, bold=False):
@@ -176,13 +236,10 @@ def render_segment(text, title, idx, audio, base):
 def build_video(slot, date):
     seed = int(date.strftime("%Y%m%d"))*10 + (1 if slot=="siang" else 2)
     rng = random.Random(seed)
-    topic = TOPICS[(seed // 3) % len(TOPICS)]
-    title = topic[0]
-    lines = list(topic[1:])
-    # stable but different order of examples by day
-    if rng.random() > .5: lines[1],lines[2] = lines[2],lines[1]
-    intro = "Ada satu hal sederhana yang sering kita lupakan."
-    lines = [intro] + lines[:5]
+    story = STORIES[(seed // 3) % len(STORIES)]
+    genre, title, story_lines = story
+    title = f"{genre}: {title}"
+    lines = list(story_lines)
     work = OUT / f"{date:%Y%m%d}_{slot}"
     work.mkdir(exist_ok=True)
     segments, audios = [], []
