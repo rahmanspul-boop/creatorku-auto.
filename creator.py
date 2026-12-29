@@ -33,30 +33,114 @@ def wrap(draw, text, fnt, maxw):
     return lines
 
 def draw_scene(text, title, idx, frame):
-    im = Image.new("RGB", (W,H), (12,18,34))
+    # Colorful 2D cartoon scene inspired by the user's reference:
+    # bold outlines, expressive character, layered scenery and large captions.
+    im = Image.new("RGB", (W,H), (135,205,245))
     d = ImageDraw.Draw(im)
-    # soft geometric background
-    d.ellipse((500,-160,900,240), fill=(25,43,72))
-    d.rounded_rectangle((34,48,686,1232), radius=34, outline=(49,68,100), width=3)
-    d.text((65,82), "CREATORKU  •  CERITA HARI INI", font=font(22,True), fill=(130,190,255))
-    d.text((65,145), title.upper(), font=font(31,True), fill=(255,205,95))
-    # animated stick figure
-    cx, cy = 360, 560
-    swing = math.sin(frame/5 + idx) * 42
-    d.ellipse((cx-42,cy-190,cx+42,cy-106), outline=(245,248,255), width=9)
-    d.line((cx,cy-105,cx,cy+80), fill=(245,248,255), width=10)
-    d.line((cx,cy-55,(cx-90)+swing,cy+15), fill=(245,248,255), width=9)
-    d.line((cx,cy-55,(cx+90)-swing,cy+15), fill=(245,248,255), width=9)
-    d.line((cx,cy+80,(cx-75)-swing,cy+190), fill=(245,248,255), width=10)
-    d.line((cx,cy+80,(cx+75)+swing,cy+190), fill=(245,248,255), width=10)
-    # caption panel
-    d.rounded_rectangle((70,850,650,1125), radius=28, fill=(24,36,59), outline=(74,102,145), width=2)
-    lines = wrap(d, text, font(34,True), 510)
-    y = 900 + max(0,(4-len(lines))*18)
-    for line in lines[:5]:
-        d.text((105,y), line, font=font(34,True), fill=(255,255,255))
-        y += 54
-    d.text((70,1160), f"IDE KECIL • LANGKAH NYATA     {idx+1}/6", font=font(18), fill=(150,170,200))
+    t = frame / FPS
+    palettes = [
+        ((112,198,244),(83,177,94),(39,123,65),(255,220,135)),
+        ((255,185,105),(93,170,111),(42,112,71),(255,226,151)),
+        ((116,190,238),(105,190,105),(44,125,70),(255,235,174)),
+        ((255,173,122),(83,163,108),(35,104,69),(255,222,139)),
+        ((121,196,235),(119,190,105),(41,119,70),(255,231,155)),
+        ((255,190,115),(92,173,104),(37,112,66),(255,224,145))
+    ]
+    sky, grass, darkgrass, soil = palettes[idx % len(palettes)]
+    d.rectangle((0,0,W,760), fill=sky)
+    # soft clouds and sun
+    for x,y in [(90,180),(470,130),(610,260)]:
+        d.ellipse((x-55,y-20,x+15,y+28), fill=(255,255,245))
+        d.ellipse((x-20,y-45,x+45,y+35), fill=(255,255,245))
+        d.ellipse((x+15,y-18,x+78,y+30), fill=(255,255,245))
+    d.ellipse((545,70,650,175), fill=(255,220,95), outline=(238,160,55), width=5)
+    # distant hills
+    d.ellipse((-140,420,330,820), fill=(109,190,104), outline=(48,125,70), width=5)
+    d.ellipse((240,390,790,820), fill=(91,174,95), outline=(48,125,70), width=5)
+    # ground and stylized garden rows
+    d.rectangle((0,650,W,850), fill=grass)
+    d.polygon([(0,790),(720,700),(720,920),(0,920)], fill=soil)
+    for j in range(5):
+        yy = 710 + j*38
+        d.line((0,yy,720,yy-95), fill=(119,78,47), width=12)
+        for x in range(45+(j%2)*35,720,105):
+            leaf_y = yy-12
+            d.ellipse((x-24,leaf_y-14,x+4,leaf_y+13), fill=(48,145,65), outline=(25,92,48), width=3)
+            d.ellipse((x-2,leaf_y-25,x+27,leaf_y+4), fill=(76,177,75), outline=(25,92,48), width=3)
+    # trees and foliage framing the scene
+    for x,base in [(25,610),(680,620)]:
+        d.rectangle((x-12,base-150,x+12,base), fill=(115,75,43), outline=(65,45,30), width=4)
+        for ox,oy,r in [(-22,-165,55),(20,-185,62),(0,-225,55)]:
+            d.ellipse((x+ox-r,base+oy-r,x+ox+r,base+oy+r), fill=(42,145,66), outline=(24,94,45), width=5)
+    # little village hut in the distance
+    d.rectangle((500,500,640,635), fill=(235,194,130), outline=(75,55,38), width=6)
+    d.polygon([(480,510),(570,430),(660,510)], fill=(128,79,48), outline=(65,45,32))
+    d.rectangle((552,550,590,635), fill=(95,63,42), outline=(55,38,28), width=4)
+    # scene-specific illustrative prop/card
+    prop_x = 115 if idx % 2 == 0 else 605
+    prop_y = 480 + int(8*math.sin(t*2))
+    d.rounded_rectangle((prop_x-65,prop_y-65,prop_x+65,prop_y+65), radius=22, fill=(255,250,226), outline=(45,55,48), width=6)
+    if idx % 3 == 0:
+        d.ellipse((prop_x-29,prop_y-28,prop_x+29,prop_y+28), fill=(255,202,65), outline=(75,55,35), width=4)
+        d.text((prop_x-13,prop_y-19), "★", font=font(30,True), fill=(130,80,25))
+    elif idx % 3 == 1:
+        d.rectangle((prop_x-27,prop_y-28,prop_x+27,prop_y+28), fill=(90,175,225), outline=(40,75,105), width=4)
+        d.line((prop_x-15,prop_y-8,prop_x+15,prop_y-8), fill=(255,255,255), width=5)
+        d.line((prop_x-15,prop_y+7,prop_x+15,prop_y+7), fill=(255,255,255), width=5)
+    else:
+        d.ellipse((prop_x-28,prop_y-28,prop_x+28,prop_y+28), fill=(95,190,80), outline=(30,100,45), width=4)
+        d.line((prop_x,prop_y-18,prop_x,prop_y+18), fill=(235,255,220), width=4)
+    # main cartoon character with thick outlines and expressive face
+    cx = 365 + int(12*math.sin(t*2.2))
+    cy = 520 + int(5*math.sin(t*3))
+    outline = (48,37,34)
+    skin = (190,112,66)
+    shirt = [(36,142,205),(236,116,55),(79,165,95),(143,103,190),(225,163,55),(36,153,150)][idx%6]
+    # legs and shoes
+    d.line((cx-25,cy+155,cx-48+int(8*math.sin(t*5)),cy+255), fill=outline, width=22)
+    d.line((cx+25,cy+155,cx+50-int(8*math.sin(t*5)),cy+255), fill=outline, width=22)
+    d.line((cx-25,cy+155,cx-48+int(8*math.sin(t*5)),cy+255), fill=(55,55,65), width=13)
+    d.line((cx+25,cy+155,cx+50-int(8*math.sin(t*5)),cy+255), fill=(55,55,65), width=13)
+    d.ellipse((cx-80,cy+238,cx-35,cy+265), fill=(45,43,48), outline=outline, width=5)
+    d.ellipse((cx+30,cy+238,cx+80,cy+265), fill=(45,43,48), outline=outline, width=5)
+    # arms
+    swing = int(18*math.sin(t*4))
+    d.line((cx-48,cy+25,cx-105,cy+105+swing), fill=outline, width=25)
+    d.line((cx+48,cy+25,cx+105,cy+90-swing), fill=outline, width=25)
+    d.line((cx-48,cy+25,cx-105,cy+105+swing), fill=skin, width=16)
+    d.line((cx+48,cy+25,cx+105,cy+90-swing), fill=skin, width=16)
+    d.ellipse((cx-120,cy+90+swing,cx-94,cy+118+swing), fill=skin, outline=outline, width=4)
+    d.ellipse((cx+92,cy+77-swing,cx+120,cy+105-swing), fill=skin, outline=outline, width=4)
+    # torso
+    d.rounded_rectangle((cx-63,cy-10,cx+63,cy+175), radius=48, fill=shirt, outline=outline, width=7)
+    for by in [35,75,115]:
+        d.ellipse((cx-6,cy+by-5,cx+6,cy+by+7), fill=(255,230,175), outline=outline, width=2)
+    # oversized head and hair
+    d.ellipse((cx-79,cy-150,cx+79,cy+18), fill=(224,157,105), outline=outline, width=7)
+    d.pieslice((cx-80,cy-157,cx+80,cy+8), 180, 360, fill=(48,37,34), outline=outline, width=5)
+    # expressive eyes, eyebrows and smile
+    d.ellipse((cx-39,cy-83,cx-20,cy-58), fill=(35,30,28))
+    d.ellipse((cx+20,cy-83,cx+39,cy-58), fill=(35,30,28))
+    d.arc((cx-35,cy-55,cx+36,cy-5), 5, 175, fill=(95,35,30), width=6)
+    d.ellipse((cx-58,cy-48,cx-38,cy-37), fill=(238,119,100))
+    d.ellipse((cx+38,cy-48,cx+58,cy-37), fill=(238,119,100))
+    # title ribbon
+    d.rounded_rectangle((45,55,675,125), radius=22, fill=(35,115,76), outline=(255,255,255), width=4)
+    d.text((70,73), "CREATORKU  •  " + title.upper()[:24], font=font(25,True), fill=(255,255,255), stroke_width=1, stroke_fill=(20,65,45))
+    # bold yellow subtitle with dark stroke
+    lines = wrap(d, text, font(36,True), 600)
+    line_h = 47
+    panel_h = min(230, 32 + len(lines[:4])*line_h)
+    panel_top = 1030
+    d.rounded_rectangle((35,panel_top,685, panel_top+panel_h), radius=20, fill=(22,28,35), outline=(255,255,255), width=4)
+    y = panel_top+15
+    for line in lines[:4]:
+        bbox = d.textbbox((0,0),line,font=font(36,True),stroke_width=3)
+        tw = bbox[2]-bbox[0]
+        x = max(52,(W-tw)//2)
+        d.text((x,y),line,font=font(36,True),fill=(255,224,50),stroke_width=3,stroke_fill=(35,25,20))
+        y += line_h
+    d.text((42,1240), f"ANIMASI CERITA  •  {idx+1}/6", font=font(17,True), fill=(255,255,255), stroke_width=2, stroke_fill=(30,45,35))
     return im
 
 def make_voice(text, path):
