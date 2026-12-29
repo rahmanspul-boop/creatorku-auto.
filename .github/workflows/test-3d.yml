@@ -23,7 +23,7 @@ jobs:
       - name: Install Blender, FFmpeg and audio backend
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg espeak-ng xvfb python3-numpy
+          sudo apt-get install -y blender ffmpeg espeak-ng xvfb python3-numpy libegl1 libgl1 libgles2 libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6
       - name: Install ArboTTS
         run: |
           git clone --depth 1 https://github.com/ARBO-TEAM/arboTTS.git /tmp/arboTTS
@@ -32,6 +32,9 @@ jobs:
           python3 -m pip install --break-system-packages -e /tmp/arboTTS
           python3 -m pip install --break-system-packages onnxruntime numpy soundfile
       - name: Render one 3D test video
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          EGL_PLATFORM: "surfaceless"
         run: python3 test_3d/make_test.py
       - name: Send test video to Telegram
         env:
