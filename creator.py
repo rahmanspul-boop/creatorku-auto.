@@ -164,6 +164,28 @@ def draw_scene(text, title, idx, frame):
             d.ellipse((x-90,270,x+90,480),fill=(43,126,68),outline=(28,83,48),width=5)
     # Ground depth and foreground details
     d.rectangle((0,920,W,960),fill=(34,34,42) if genre in ("Horor","Misteri","Plot Twist") else (71,113,76))
+    # Change the actual setting as the story advances, not just the character pose.
+    if idx==1:
+        d.rectangle((0,180,W,920),fill=(22,34,48) if genre in ("Horor","Misteri","Plot Twist") else (116,160,184))
+        for x in (80,560):
+            d.rectangle((x,300,x+95,610),fill=(18,27,40) if genre in ("Horor","Misteri","Plot Twist") else (190,218,228),outline=(180,165,135),width=7)
+        d.rectangle((285,470,435,920),fill=(77,53,43),outline=(22,18,18),width=8)
+    elif idx==2:
+        d.rectangle((0,180,W,920),fill=(34,48,57) if genre in ("Horor","Misteri","Plot Twist") else (121,171,196))
+        d.polygon([(0,400),(360,180),(720,400),(720,920),(0,920)],fill=(53,64,70) if genre in ("Horor","Misteri","Plot Twist") else (95,150,104))
+        for x in range(35,720,110):
+            d.line((x,920,360+(x-360)//3,430),fill=(102,90,76),width=5)
+    elif idx==3:
+        d.rectangle((0,180,W,920),fill=(38,43,58) if genre in ("Horor","Misteri","Plot Twist") else (185,207,211))
+        d.rectangle((70,270,650,900),fill=(75,60,56),outline=(20,20,24),width=9)
+        d.rectangle((115,325,605,850),fill=(17,28,42) if genre in ("Horor","Misteri","Plot Twist") else (132,180,195))
+        d.ellipse((500,330,625,455),fill=(235,207,126) if genre not in ("Horor","Misteri","Plot Twist") else (164,187,205))
+    elif idx>=4:
+        d.rectangle((0,180,W,920),fill=(42,38,52) if genre in ("Horor","Misteri","Plot Twist") else (157,190,174))
+        d.rectangle((40,610,680,900),fill=(67,57,53),outline=(28,25,24),width=7)
+        for x in (130,590):
+            d.ellipse((x-45,260,x+45,350),fill=(220,196,155) if genre not in ("Horor","Misteri","Plot Twist") else (120,128,145))
+            d.line((x,350,x,700),fill=(40,38,43),width=8)
     # Action and framing change across the six beats.
     pose="walk"
     if genre in ("Horor","Misteri","Plot Twist") and idx>=2: pose="scared" if idx in (2,3) else "surprised"
