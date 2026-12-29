@@ -110,9 +110,9 @@ if hasattr(scene, "eevee"):
     scene.eevee.taa_render_samples=24
 scene.render.resolution_x=540; scene.render.resolution_y=960; scene.render.resolution_percentage=100
 scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=FRAMES
-scene.render.image_settings.file_format="FFMPEG"
-scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"; scene.render.ffmpeg.constant_rate_factor="MEDIUM"
-scene.render.filepath=OUT
+scene.render.image_settings.file_format="PNG"
+scene.render.image_settings.color_mode="RGB"
+scene.render.filepath=os.path.splitext(OUT)[0] + "_frames/frame_"
 scene.world.color=(0.025,0.025,0.04)
 scene.view_settings.view_transform="AgX" if hasattr(scene.view_settings,"view_transform") else "Standard"
 scene.camera.data.dof.use_dof=True
