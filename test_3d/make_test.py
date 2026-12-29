@@ -12,11 +12,12 @@ print("MODEL_OK",len(r.content))
 
 story = [
 "Raka tinggal sendirian di rumah tua yang baru ia sewa.",
-"Setiap tengah malam, terdengar tiga ketukan dari pintu belakang.",
-"Pemilik rumah sudah memperingatkan: jangan pernah membukanya.",
+"Selama tiga malam, setiap tepat pukul dua belas, terdengar tiga ketukan dari pintu belakang.",
+"Pemilik rumah sudah memperingatkan: jangan pernah membukanya, apa pun yang terjadi.",
 "Malam ini, ponsel Raka bergetar. Ada pesan dari nomor tak dikenal.",
 "Pesannya hanya satu kalimat: jangan menoleh ke belakang.",
-"Raka membeku. Dari belakangnya, terdengar suara yang sama persis dengan suaranya sendiri."
+"Raka membeku. Lampu ruang tengah padam satu per satu.",
+"Dari belakangnya, terdengar suara yang sama persis dengan suaranya sendiri, berbisik pelan: akhirnya aku menemukanmu."
 ]
 narration=" ".join(story)
 tts=ArboTTS(tier="omar")
