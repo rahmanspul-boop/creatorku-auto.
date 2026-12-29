@@ -109,13 +109,22 @@ def draw_character(d, cx, cy, scale, shirt, pose, t, skin=(190,119,78)):
     d.rectangle((cx-16*s,cy-40*s,cx+16*s,cy+8*s),fill=skin)
     d.ellipse((cx-76*s,cy-164*s,cx+76*s,cy+12*s),fill=skin,outline=edge,width=max(4,int(7*s)))
     d.pieslice((cx-80*s,cy-178*s,cx+80*s,cy-2*s),180,360,fill=(43,31,29),outline=edge,width=4)
-    if pose=="scared":
+    if pose in ("scared","surprised"):
         d.line((cx-44*s,cy-92*s,cx-18*s,cy-104*s),fill=edge,width=5); d.line((cx+18*s,cy-104*s,cx+44*s,cy-92*s),fill=edge,width=5)
         d.ellipse((cx-39*s,cy-82*s,cx-18*s,cy-49*s),fill="white",outline=edge,width=2); d.ellipse((cx+18*s,cy-82*s,cx+39*s,cy-49*s),fill="white",outline=edge,width=2)
         d.ellipse((cx-12*s,cy-35*s,cx+12*s,cy-6*s),fill=(80,25,30))
     elif pose=="sad":
+        d.line((cx-43*s,cy-100*s,cx-18*s,cy-88*s),fill=edge,width=5); d.line((cx+18*s,cy-88*s,cx+43*s,cy-100*s),fill=edge,width=5)
         d.arc((cx-22*s,cy-35*s,cx+22*s,cy+4*s),190,350,fill=edge,width=5)
         d.ellipse((cx-38*s,cy-78*s,cx-18*s,cy-52*s),fill=edge); d.ellipse((cx+18*s,cy-78*s,cx+38*s,cy-52*s),fill=edge)
+        d.ellipse((cx+27*s,cy-40*s,cx+36*s,cy-19*s),fill=(95,190,235))
+    elif pose=="happy":
+        d.arc((cx-34*s,cy-55*s,cx+34*s,cy-5*s),5,175,fill=(91,37,34),width=7)
+        d.arc((cx-44*s,cy-91*s,cx-10*s,cy-55*s),190,345,fill=edge,width=4); d.arc((cx+10*s,cy-91*s,cx+44*s,cy-55*s),195,350,fill=edge,width=4)
+    elif pose=="angry":
+        d.line((cx-44*s,cy-100*s,cx-15*s,cy-78*s),fill=edge,width=7); d.line((cx+15*s,cy-78*s,cx+44*s,cy-100*s),fill=edge,width=7)
+        d.ellipse((cx-38*s,cy-78*s,cx-18*s,cy-53*s),fill=edge); d.ellipse((cx+18*s,cy-78*s,cx+38*s,cy-53*s),fill=edge)
+        d.line((cx-16*s,cy-18*s,cx+16*s,cy-18*s),fill=edge,width=6)
     else:
         d.ellipse((cx-39*s,cy-78*s,cx-19*s,cy-52*s),fill="white",outline=edge,width=2); d.ellipse((cx+19*s,cy-78*s,cx+39*s,cy-52*s),fill="white",outline=edge,width=2)
         d.ellipse((cx-30*s,cy-72*s,cx-23*s,cy-57*s),fill=edge); d.ellipse((cx+23*s,cy-72*s,cx+30*s,cy-57*s),fill=edge)
@@ -157,11 +166,14 @@ def draw_scene(text, title, idx, frame):
     d.rectangle((0,920,W,960),fill=(34,34,42) if genre in ("Horor","Misteri","Plot Twist") else (71,113,76))
     # Action and framing change across the six beats.
     pose="walk"
-    if genre in ("Horor","Misteri","Plot Twist") and idx>=2: pose="scared"
-    elif genre=="Drama" and idx in (2,4): pose="sad"
+    if genre in ("Horor","Misteri","Plot Twist") and idx>=2: pose="scared" if idx in (2,3) else "surprised"
+    elif genre=="Drama" and idx in (1,2): pose="sad"
+    elif genre=="Drama" and idx>=3: pose="happy"
+    elif genre=="Komedi" and idx==0: pose="surprised"
     elif genre=="Komedi" and idx>=3: pose="point"
-    elif genre in ("Persahabatan","Keluarga") and idx>=3: pose="hug"
+    elif genre in ("Persahabatan","Keluarga") and idx>=3: pose="happy" if idx==5 else "hug"
     elif genre=="Petualangan" and idx in (1,2,3,4): pose="run"
+    elif genre=="Petualangan" and idx==5: pose="happy"
     main_x=350+int(24*math.sin(t*1.2)); main_y=570
     shirt=(42,139,199) if genre not in ("Horor","Misteri") else (92,91,119)
     # Supporting cast appears when the plot introduces a second person.
@@ -195,6 +207,28 @@ def draw_scene(text, title, idx, frame):
         tw=d.textbbox((0,0),line,font=font(34,True),stroke_width=2)[2]
         d.text((max(48,(W-tw)//2),yy),line,font=font(34,True),fill=(255,224,60),stroke_width=2,stroke_fill=(30,24,20)); yy+=44
     d.text((42,1240),f"SCENE {idx+1:02d}/06",font=font(18,True),fill=(255,255,255))
+    # Animated motion-graphic accents and scene cue.
+    pulse=0.5+0.5*math.sin(t*6)
+    accent=(255,218,75) if genre not in ("Horor","Misteri","Plot Twist") else (110,205,255)
+    gx=620-int(34*((t*1.8)%1.0))
+    d.rounded_rectangle((gx,150,gx+12,150+int(70+45*pulse)),radius=6,fill=accent)
+    d.ellipse((48,150,66+int(8*pulse),168+int(8*pulse)),outline=accent,width=4)
+    if pose in ("run","scared","surprised"):
+        for k in range(3):
+            yy=320+k*24+int(8*math.sin(t*8+k))
+            d.line((35,yy,105+int(18*pulse),yy-10),fill=accent,width=4)
+    labels={0:"PEMBUKA",1:"PETUNJUK",2:"KONFLIK",3:"REAKSI",4:"PUNCAK",5:"PENUTUP"}
+    tag=labels.get(idx,"ADEGAN")
+    d.rounded_rectangle((500,1215,682,1260),radius=12,fill=(20,25,34),outline=accent,width=2)
+    d.text((516,1227),tag,font=font(17,True),fill=accent)
+    # Subtle animated camera push-in / pull-back and pan.
+    zoom=1.025+0.075*(0.5+0.5*math.sin((t/max(0.1,frames/FPS))*math.pi+idx*0.85))
+    nw,nh=int(W*zoom),int(H*zoom)
+    scaled=im.resize((nw,nh),Image.Resampling.LANCZOS)
+    pan=int(10*math.sin(t*1.3+idx))
+    left=max(0,min(nw-W,(nw-W)//2+pan))
+    top=max(0,(nh-H)//2)
+    im=scaled.crop((left,top,left+W,top+H))
     return im
 
 def make_voice(text, path):
