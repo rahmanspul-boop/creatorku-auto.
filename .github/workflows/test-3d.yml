@@ -37,6 +37,8 @@ jobs:
           TELEGRAM_CHAT_ID: "-1005972743962"
         run: |
           test -s output/CreatorKu_TEST_3D.mp4
+          LATEST_SHA=$(curl --fail --silent --show-error https://api.github.com/repos/rahmanspul-boop/creatorku-auto./commits/main | python3 -c 'import json,sys; print(json.load(sys.stdin)["sha"])')
+          if [ "$LATEST_SHA" != "$GITHUB_SHA" ]; then echo "Superseded test run; skipping Telegram send."; exit 0; fi
           curl --fail --silent --show-error \
             -F "chat_id=${TELEGRAM_CHAT_ID}" \
             -F "caption=🎬 CreatorKu — Video Percobaan 3D realistis" \
