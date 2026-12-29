@@ -44,6 +44,11 @@ env["CHARACTER_GLB"]=str(MODEL)
 env["VIDEO_SILENT"]=str(ROOT/"scene_silent.mp4")
 env["VIDEO_DURATION"]=str(duration)
 subprocess.run(["blender","-b","--python","test_3d/blender_scene.py"],check=True,env=env)
+# Blender 5 writes numbered PNG frames; encode them to a silent MP4 with FFmpeg.
+frames=ROOT/"scene_silent_frames"
+subprocess.run(["ffmpeg","-y","-framerate","15","-i",str(frames/"frame_%04d.png"),
+                "-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p",
+                str(ROOT/"scene_silent.mp4")],check=True)
 out=Path("output"); out.mkdir(exist_ok=True)
 final=out/"CreatorKu_TEST_3D.mp4"
 # Add animated headline, subtle graphic sweeps and timed subtitles over the 3D render.
