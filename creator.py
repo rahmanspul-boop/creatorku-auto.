@@ -244,6 +244,7 @@ def draw_scene(text, title, idx, frame):
     d.rounded_rectangle((500,1215,682,1260),radius=12,fill=(20,25,34),outline=accent,width=2)
     d.text((516,1227),tag,font=font(17,True),fill=accent)
     # Subtle animated camera push-in / pull-back and pan.
+    # Camera zoom timing uses elapsed seconds, independent of render frame count.
     zoom=1.025+0.075*(0.5+0.5*math.sin(t*0.8+idx*0.85))
     nw,nh=int(W*zoom),int(H*zoom)
     scaled=im.resize((nw,nh),Image.Resampling.LANCZOS)
