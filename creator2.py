@@ -166,7 +166,7 @@ def build():
  voice=work/"narration.mp3"; gTTS(text=FULL,lang="id",slow=False).save(str(voice))
  audio_len=probe(voice)
  # Keep the pilot in the requested 30–40 second range; narration is fitted gently if needed.
- target=max(30,min(40,audio_len))
+ target=max(30,min(39,audio_len))
  atempo=max(.85,min(1.25,audio_len/target))
  fitted=work/"voice_fit.mp3"
  subprocess.run(["ffmpeg","-y","-loglevel","error","-i",str(voice),"-filter:a",f"atempo={atempo:.4f}","-vn",str(fitted)],check=True)
