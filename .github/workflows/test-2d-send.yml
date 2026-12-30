@@ -1,10 +1,10 @@
-name: CreatorKu 2D Test Send
+name: CreatorKu 2.0 Pilot Test
 
 on:
   push:
     paths:
       - ".github/workflows/test-2d-send.yml"
-      - "creator.py"
+      - "creator2.py"
 
 permissions:
   contents: read
@@ -26,10 +26,10 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Pasang library
         run: pip install -r requirements.txt
-      - name: Render dan kirim video 2D terbaru
+      - name: Render dan kirim pilot CreatorKu 2.0
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           TELEGRAM_CHAT_ID: "-1005972743962"
         run: |
-          python -m py_compile creator.py
-          python creator.py siang
+          python -m py_compile creator2.py
+          python creator2.py
