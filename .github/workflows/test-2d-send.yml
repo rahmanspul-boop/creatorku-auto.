@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/test-2d-send.yml"
+      - "creator.py"
 
 permissions:
   contents: read
